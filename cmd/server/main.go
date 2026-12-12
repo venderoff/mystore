@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log"
 	"mystore/internal/config"
+	"mystore/internal/handler"
 	"mystore/internal/storage"
 
-	"net/http"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -39,17 +39,19 @@ func main() {
 	}
 	log.Printf("connected to S3 at %s, bucket %q ready", cfg.S3Bucket, cfg.S3Bucket)
 
-	r.GET("/healthz", func(c *gin.Context) {
+	// r.GET("/healthz", func(c *gin.Context) {
 
-		c.JSON(http.StatusOK, gin.H{"message": "healthy, up and running",
-			"service":    "mystore",
-			"time":       time.Now().Format(time.RFC3339),
-			"workers":    cfg.DefaultWorkers,
-			"maxworkers": cfg.MaxWorkers,
-			"buckets":    storage.ListContents(client, c),
-		})
+	// 	c.JSON(http.StatusOK, gin.H{"message": "healthy, up and running",
+	// 		"service":    "mystore",
+	// 		"time":       time.Now().Format(time.RFC3339),
+	// 		"workers":    cfg.DefaultWorkers,
+	// 		"maxworkers": cfg.MaxWorkers,
+	// 		"buckets":    storage.ListContents(client, c),
+	// 	})
 
-	})
+	// })
+
+	handler.Register(cfg, client, r)
 
 	if err := r.Run(":" + cfg.Port); err != nil {
 		log.Fatalf("Server %v", err)

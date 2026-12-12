@@ -19,6 +19,7 @@ type Config struct {
 	ImagesRoot     string
 	DefaultWorkers int
 	MaxWorkers     int
+	APIKey         string
 }
 
 func Load() (*Config, error) {
@@ -40,6 +41,7 @@ func Load() (*Config, error) {
 		ImagesRoot:     getString("IMAGES_ROOT", "./images"),
 		DefaultWorkers: getInt("DEFAULT_WORKERS", 4),
 		MaxWorkers:     getInt("MAX_WORKERS", 16),
+		APIKey:         os.Getenv("API_KEY"),
 	}
 
 	if cfg.S3AccessKey == "" || cfg.S3SecretKey == "" {
