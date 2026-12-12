@@ -1,9 +1,12 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
-	config "mystore/internal"
+	"mystore/internal/config"
+	"mystore/internal/storage"
+
 	"net/http"
 	"time"
 
@@ -22,6 +25,20 @@ func main() {
 	gin.SetMode(cfg.GinMode)
 	r := gin.Default()
 
+	client, err := storage.New(cfg.S3Endpoint, cfg.S3AccessKey, cfg.S3SecretKey, cfg.S3Region, cfg.S3UsesSSL)
+
+	if err != nil {
+		log.Fatalf("storage %v", err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	err = storage.EnsureBucketWithRetry(ctx, client, cfg.S3Bucket, cfg.S3Region, 5)
+	cancel()
+	if err != nil {
+		log.Fatalf("bucket %v", err)
+	}
+	log.Printf("connected to S3 at %s, bucket %q ready", cfg.S3Bucket, cfg.S3Bucket)
+
 	r.GET("/healthz", func(c *gin.Context) {
 
 		c.JSON(http.StatusOK, gin.H{"message": "healthy, up and running",
@@ -29,6 +46,7 @@ func main() {
 			"time":       time.Now().Format(time.RFC3339),
 			"workers":    cfg.DefaultWorkers,
 			"maxworkers": cfg.MaxWorkers,
+			"buckets":    storage.ListContents(client, c),
 		})
 
 	})
