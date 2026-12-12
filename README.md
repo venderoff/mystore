@@ -1,0 +1,2 @@
+# mystore
+go + minio
